@@ -747,7 +747,8 @@ function resize() {
 }
 let down = null;
 cv.addEventListener('pointerdown', (e) => { if (e.button || !live() || paused) return; Sound.start(); down = { id: e.pointerId, x: e.clientX, y: e.clientY, used: false }; try { cv.setPointerCapture(e.pointerId); } catch {} });
-cv.addEventListener('pointermove', (e) => { if (!down || e.pointerId !== down.id) return; const dx = e.clientX - down.x, need = down.used ? 46 : 22; if (Math.abs(dx) > need && Math.abs(dx) > Math.abs(e.clientY - down.y) * 0.7) { move(Math.sign(dx)); down.x = e.clientX; down.y = e.clientY; down.used = true; } });
+// one swipe is one lane, however long it is: lift the finger for the next one
+cv.addEventListener('pointermove', (e) => { if (!down || down.used || e.pointerId !== down.id) return; const dx = e.clientX - down.x; if (Math.abs(dx) > 22 && Math.abs(dx) > Math.abs(e.clientY - down.y) * 0.7) { move(Math.sign(dx)); down.used = true; } });
 const up = (e) => { if (!down || e.pointerId !== down.id) return; if (!down.used && e.type === 'pointerup') { const x = e.clientX / z; if (e.pointerType === 'mouse') move(x < SX(clamp(lane, -0.55, 0.55), 0) ? -1 : 1); else nudge = 1.6; } down = null; };
 cv.addEventListener('pointerup', up); cv.addEventListener('pointercancel', up);
 const KEYS = { ArrowLeft: -1, a: -1, ArrowRight: 1, d: 1 };
