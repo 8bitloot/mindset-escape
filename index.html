@@ -50,10 +50,19 @@ h2{margin:0 0 calc(var(--z)*5);font:calc(var(--z)*11)/1.2 "Press Start 2P",monos
 .ends em,.pips em{display:grid;place-content:center;height:calc(var(--z)*28);background:#2a1f52;color:#9a8cd8;font:calc(var(--z)*12)/1 "Press Start 2P",monospace}.ends .on em,.pips .on{background:#ffc52e;color:#3a2304;font-family:"Pixelify Sans",sans-serif;font-size:calc(var(--z)*20)}
 .ends b,.ends i{display:block;font-style:normal;line-height:1.12}.ends b{font-size:calc(var(--z)*16);color:#fff}.ends i{font-size:calc(var(--z)*14.5);font-weight:500}.ends .on b{color:#ffd23a}
 .pips{display:flex;align-items:center;justify-content:center;gap:calc(var(--z)*7);font-size:.95em}.pips em{width:calc(var(--z)*25);height:calc(var(--z)*25)}.aha.solo{gap:calc(var(--z)*7)}
+.shop{display:grid;gap:calc(var(--z)*11);margin-bottom:calc(var(--z)*15)!important}.shop button{display:grid;grid-template-columns:calc(var(--z)*36) 1fr auto;gap:calc(var(--z)*10);align-items:center;min-height:calc(var(--z)*50);padding:calc(var(--z)*4) calc(var(--z)*10) calc(var(--z)*7);background:#dfe6ff;box-shadow:0 0 0 calc(var(--z)*3) #16101f,inset 0 calc(var(--z)*-4) #9fb0e6;text-align:left;font-size:calc(var(--z)*18)}
+.shop button:hover{background:#fff}.shop .ic{justify-self:center}.shop b,.shop i{display:block;font-style:normal;line-height:1.1}.shop i{font-size:calc(var(--z)*14.5);font-weight:500;color:#3a3560}.shop em{display:flex;align-items:center;gap:calc(var(--z)*5);font-style:normal}
+.shop .on,.shop .on:hover{background:#7be0a0;box-shadow:0 0 0 calc(var(--z)*3) #16101f;cursor:default}.shop .no,.shop .no:hover{background:#3a3266;color:#b9aee6;box-shadow:0 0 0 calc(var(--z)*3) #16101f;cursor:default}.shop .no i{color:#b9aee6}.shop .no .ic{opacity:.45}.shop button:active:disabled{transform:none}
+#film{position:absolute;inset:0;background:#05040f}#reel{display:block;width:100%;height:100%;object-fit:contain}
+#skip{position:absolute;left:calc(var(--z)*10);top:calc(var(--z)*8);height:calc(var(--z)*40);padding:0 calc(var(--z)*14) calc(var(--z)*3);background:#1b1238;color:#fff;font-size:calc(var(--z)*18);box-shadow:0 0 0 calc(var(--z)*3) #16101f}#skip:hover{background:#3a2a78}
+#watch{position:absolute;left:50%;top:50%;width:calc(var(--z)*240);transform:translate(-50%,-50%)}
+.ends button{display:grid;grid-template-columns:calc(var(--z)*28) 1fr auto;gap:calc(var(--z)*9);align-items:center;width:100%;padding:calc(var(--z)*3) 0;background:none;box-shadow:none;text-align:left;color:#c3b8f0}.ends button:hover{background:#2a1f52}.ends button:active{transform:none}
+.ends u{padding:calc(var(--z)*4) calc(var(--z)*9) calc(var(--z)*6);background:#dfe6ff;color:#16101f;font-size:calc(var(--z)*14.5);font-weight:700;text-decoration:none}
 </style>
 </head><body>
 <canvas id="cv" role="img" aria-label="A hero running through a pixel dungeon with three lanes"></canvas>
 <main id="ui"><h1>Escape the Mindset Dungeon</h1><p>Loading…</p></main>
+<div id="film" hidden><video id="reel" playsinline muted preload="none" disablepictureinpicture aria-label="Ending video"></video><button id="watch" class="big" type="button" hidden>Watch the ending</button><button id="skip" type="button">Skip</button></div>
 <button id="home" class="sq" type="button" aria-label="Pause and menu" title="Menu (Esc)" hidden></button>
 <button id="mute" class="sq" type="button" aria-label="Sound" title="Sound (M)" aria-pressed="true"></button>
 <div id="live" aria-live="assertive"></div>
@@ -237,6 +246,7 @@ h2{margin:0 0 calc(var(--z)*5);font:calc(var(--z)*11)/1.2 "Press Start 2P",monos
 <script>
 /* The season's own characters and places, taken from the finished episodes. */
 window.SPRITES = {
+  gob: 'data:image/png;base64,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',
   chest: 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAF8AAABPCAMAAAC6ROlcAAAAwFBMVEXvZ1vBXTfwrGT/7z6vUyVcGR7wxdn+4pL/3UT0PXmuVUIyLGWWEUtMQ4tGOXuplLi2otqECD5KRn5+RxdHPID/PoD/T4zdoMZgV7T+/f4WBCMaECiuVTv++5BLGzbrsTaHRBf2rTeLOjWwWBv/zj3GYkX+6/ZtKyt5NjH/7kVRBDWQSTT/0Dz//6X74nsSAx2ZURjUfFByMxe3akVoKRWnRzVWIzc+FzD4lzP/rkLClC71jlqLDESph7fwjDGENxQGDuniAAAAQHRSTlP///////////////////////////////8A////////////////////////////////////////////////////Bu0rrAAACDVJREFUeNq1WQt7osgSRSXR0Ul2dvc+xgYE5KEIiuI7mdX//6/uqermpZC498tW2UhLcupUdXXRDdrPh8Woy2P/pD0OL0QKZUlxZnw5vuvaZ+Harp26OBXGl+Nr32xha5or7G84fD3+fzQ39bV/27D0j+DbNqjLg3v5enzbd32KP/Bx/Af4uz5D2+TJV4xvLcuZfyIS+/xV/JHxFRAD0K7bR2a6K/uGf/t00z6aqzSVygkr3MT27QR6hrqVK0b5d4/hG6JJGNpNyAMkUCrnsZzVhRqP4RtC22w2BfJmE2wC8IcH3MA/SYNtsN0Wf7IdboepMB7EFwCUoKribLa5BkpJcvapudVJxeghfMOykiQhD2pOBKylmSr37Xa46tpv9m2AmvCNtWX5SbJmDzbMkYtmDh5wU5WUPkNwHzrd1Zv9dr0x0IBvmDr4+4lnmubQBMZyKbH26O/N/TA292ZsSqNW34KFGOKsuu7FzuK6Aa0h9ibx95M1YAC/tKB9wgKo0j2UyFsW8C0rFdN4Lvk7c/ExviE6xB/4uknwzJ8E+MTeZA+guEBW2UIq4vjK8b/G88/wJxOOv7+eTIAtxmOAkw8CV44TkiN9A97CRYslFUen2yf+x0ktQNp9dDqmCfwe8S/wlQMmhYx9iHHNoot9q89jQPHHvLvG09oINOCbFP8B8gf4PLTLC/O3hARWKodWnHgM+mJK8XcR/+n8A3xD6GZgetZS5o/EP5OQAwV7Ugw8xf906pIJ4r+yLxT/2gjc4cP+VMV/Oi/wXfeMHJrNKwr+J8K/nE4nWJqB/wnxP8wOs4oDt/jz6XQ6R/yTKPHmMcW/wBdiOmeRBhD/Ll0E/Lsl0hn4o+xdZ7OaAe2G/lTxH/jMX+JjOeKecFbnL5bMn4TxZfyJ/0G04k8OUIp/L/EmnKBnKZyeVTmSgS4r4I8Tiv/Jvh4hk8/5+0lvTec8u3hwRRma0gOMAQ1uiqiA/yXn34KPsj8l8Sj+vjeXBgSj88DPC1EGBKUtAkf4Rfxns/I+oNXqpr72WPWi6WtVg9cQ51ZVZXX+dP68OlcnyzXLrkYDPnhby4pa3BpkhSm1KnW16q8K6bJmjfhR0vPREmo9TDFqUEiS8MfFKVZBPi216FbP92KpmFwn9+RiDFDm3prx/cgf+NEgwjeOGAPVYEKZUpq4KCB0P5ZmbLeqF2gj/rrHYFIl+0EJyS4krq90AD0DnrmTuPYlZ4953Mj/Rsy1p3tqyD0HiuHOxYHkwyzlmn/xQBuN+YkMHbfKQn6FSgtBZxFyP3wmHVcWWvf1uWJgsVjUOvVeYSikS2HINvFJP67/pYFFFXKheiETlj3JOQzzzvMY7NNP8UUVMbewqBrIL4WALHohIhOCfSo+w1/g38JFIWFY6QGlcum52nt+fv7vIn2Y//dfUvMei+Qvz3//RSEJx0+/WIn/OBTpw/EnyO95R4RSnrlJFTS4kKffofCSf/0Uv0yS7yX8uClvhUzTULKXKQoPWuP/Uf7f/x6q32h4ntSUoOxvzX+jczuBdU835dmasH78JeUbRCObtZJdk+b6vGwv0KLGXKqg4tznAq1Kc16eu831pxf1UC8jlDdZQ3NFFW2MP8pcIss1Nk5n2jXJYod1UHP992+0uB/c4MtZLGjD59NmiYAJ+wRw3ANa6mcnAv+8kSc9dScgDxodGMg7gPRAFWo+NvLXi2HFgHJp9oryvBZ19hL/fmjz+3BjfZbLB6wflp7ne9NCaFVH+H/9ViSQ9o3wy8XKzOmvro7rHI+0gEgb67NaXh30pYWQeHyOlZQ8itv401Q6TgqV6xOHllfHYxv+e5e0Yy0HUc/TcK4V2hh/taekjR/4n4EvN65t+FicQz3JP8BWQzbT1M1G/H25H2P+rjPFBmMet+FrQdAJOog/MsfrBGap20b8YjczmTgW49NWMp6KVv4Equf8A+5LD/ICWq2iIjYLD64rhT+tbpFu8AOSTmcJ/pEnjXX4KPkjf378pgoQ54/cy/CWD/En/H3MI/xY/IMi/tvb+HO5xJL978UfGQPBOpTy/72SPVq3OX82+TOJAPF3kP+cPsO2+MvppBN+5KmJNZcq7uv/uNzR8PrccWyH1+et84vh447F8VeTlwZMzd87/ryTkSZU/GdqA9CKDzgV/yr7O/ww5897euY/oPk7q2/w2uoP5X9Rfgr+MnsqNzC5k6H8mVH+uw/wp/gzfx2w87jwYDzO25zaFK2yF+P42/Zn8T+wqPyf4FQ2KnDj8eSANqm2qqj4w5Vje32Tyaji/77B+aa7ed9oOGpKlci0DMpncoo/HvPhaVYdv3yOyfUnUPmv6s+2qEFyqlWkfJoS71X+39cfw+i9/OvlJXqNRvn8lflfwm6B06kB51Ep64/K/7z+qCWQ9tOIrGUUDZZL3G3z+kP505P1Zwul+Nc96JQeSI2Hqv7v2YF0NBrZZEEzils4VHTu64+u6n9jWKjJZ1qxir+qP6O3Lh6XGcDPsFrIcBgMBhnFXz8cEJ9a/d/KSip554Gpsaf496v1/yK3eQbwd1l02mXZYJft1P23QSfc7uSYP43jjhK6/z4B/PL2ZCD+WYYnLBnJNRuN8LzCdSPu7jJe/+B7l9Vefe2U+GiX3a5+7QkyGuHgohmUP9kOD6EuAHkF/IXVj3Yvry8AJq/+2N08tgbKK+E/sRqNb+HIzJPB+Q8PdnDgijGHL9jjuzvE6/XlDzKQ7ZpeHlScMD54g5DPrzIE+L7cBKTt7QZ78Nl7Qq1qTPrCYjz4PvJvv3+B4z92j769/L/e7xhfh/7z5/8AswWAVXuKylIAAAAASUVORK5CYII=',
   anchor: 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAGkAAABsCAMAAABekWy7AAAAwFBMVEUfMV7f0/rgVzSAaYfrznZ1N0HApW7ksP9rHz07NJUpI1cXESsHCCAGCBwjNG26pmk6AC05Vo9IbK1tguI5VaqzXS8mLG9mhr2TqvVHVKtLATTn0HV+p+K7sch1ODi7ru8fMGlVITOdserF3v/ioXLUw9bo3fCrmNFpKTjCqv+pma9phM/mqO3eWDMUF0LedzTgdjSUR0JtU4SBpt/RlNMnI1Pjn3O6pl6xYC+TNUF+p95kVnB9aYe9tfAgGE5rKkK1obrDAAAAQHRSTlP/////////////AP//////////////////////////////////////////////////////////////////////c31UWwAACUNJREFUeNq9WoliozgSZXZndmYjCduAOdwEmzjExO6448RJJ+l0z///1bwqCYwPDmfJQhRjrqenpyqVSrYuztvEbjvzSetMIKWkxB8V8blIgFByoOj/pyIJMbgefDHlzPY7C0lcDwaDShGfhyS/fP8yKHd1VuewzuoOUqlBsSnFatE5JfpGMr1u8DzAh+mBBOT3icSNxCyU+S9LTv5Tb0gAYV00A1mykZL0kv1xIn1Ymp8/S1aqOAfBZG86QR9tQ3/+/I2ZMJKxq2fi2h8nqv4z2dB3o9CeXakeORUW9B+t1b3+VtpWJx/YjVNpRN+5t41fxtgGO9PqDUkWmozvWae78bfx3fh+XPjATs3XjdPzd9bk5W6sOd2BEhWjleqx9VgPMPmmdcIRlW/jvnXSapA2zElpncY7sXrV6XlA2nzTOr1onVBYJ9mjTuh11+MxdGJrKnW6G/eskyxU2tNJ759hT6VOcjze16lve7o3OqlSp38ZnXq0J0l2w7rs25PWqUdfrqS2J+jD8Z62pUKlXn25rCj1cqyS6nHMVcbvsU2VRfs92WdsRCPUNfu+l51G2hd2VKlzxCKo/2E8+p393P0u5qMoqVckM+4eb6pzfG51j/VUJSbn+IEGdimf+kZakyVdF/FEMS4p+bQfgtWHzlbDdGyfkxQceVUUAiH/ya8ioZPKuq5onbafwB1JJarbWooiclWDIuYDEDjtNqXcwK1RzjrF6DYIXXfkHEWsyswIKzE5H5ffg/nKHcXJSSjrBKMwQM1G0SgMAFmUlSl0rKb73/E5DbaBfs4dpSehTiDJIHYfR47n2I9uCHZhQJ8xyht/xnzM31cxfw/dt2W2yJbzFc57TrJR3ZAU1csbeTMbn4uR22lfLB+Wi4Cfsz2/KyfSyIts245G2WJLx60lWzz8eMe9j/R95nfnFKFmPvYtarq1vVnUWpgTtwVVsRunC8EaYRO2nS0zu3HzTWGdoNEIT6Z5N04EBY0ARF5hUZn70WfIWvgzfXU3M1R8JzTCg6kSnX2EQkX3Ddds0DB4ZA2Priu4CyVBUHa2XDPKipPnNafI9sXh+0xV1DneqN5Rsq2FI1bx9LB0podtGKXCYGV0Up+bN1KuuwwLnT6O1J6WEWqx3MJuIuqZH0cS0ml7Wqhl9pAtnVmtTgdd5CQSgEatSMvFj4cfi+Vs5ov2Wnl7vqKKFDley+Nove2PbNFFJ6HgD9VpJHJCrY931klIsrvK+6xK40XYm58ne1rAnvwaL1q9k3xgtY2sCllyjy3PGx+BHtFiT1CJRqrK+6yKShH58MYXsN+DPfltOuFGHuMqcpRIEVw+DRbNLyj83qxFJ6j0mqTQMynfZxVXYod1mjW2H/u9eMT21HZfsklQ9V3wYhV19bROLW8wfm9mN9sTjdtpmmA0TkoogyTDMHIcgGFMb3gF6bSKW3US6s3EIo5f3meQ3DgKtU4zu/EVnXQSkuNFHsfKKllGpTgknRzi1NB+QrWNT4Y5x30mHpE7JKEgs9YJMjYjQac0SexGHwGVEDQnSep7dpIk5k5LUwpj9D2wyv/Km17COuVp3qgTgBD1ukmeQqfkNTXsLXp88widmFW6+cMWTS+BTqhm1Fwdjs9f0wQ6pUku1vw+RrrZ5Dl02uQb1kls6t7COsVap9p7ZLpJHys6mUpZuDJfbTa5h6ZLc+p7CNjqkXZ+r/6eJE1XJkLHy2ZixvcSUjjP/9acXtlLr/M6KPZ7zfYk1DzJk0d3VdgTKsXeGEjxPEaTOKAbmSD5dLjbzZ6gUjH/IntK0lcOO8WFBZXiG/S90OGNdcrTGqWq8V4dUjgPzDyKdEIPRNWpWpaYz8EpjPWgMbMt7KBfEzcWfq82jqA7wKnUCcYHnRDbCiDdxPPN37m2J67t2l6v1+JkrGP8XhmXH990ezWn2L3QyYZQej6O1is2NJyzIE8RBscrm9TWOHsVXt0Whdc/D8EEzzigo+2XK1aSo3yrXAt+knaWZdvMCb1YivVBPgMz8/nVPNwrwdyllbv9O31f0viFLrMmJruVxF3E8qQw2ULYmI3ikat+7eUzMG+6quwBaxFAg5UbyD0sVJjmk3B6O493GBs9ySx7eH/PFk4Uu7LCCe0LBrfVAja3GFXZboK4OmGCK4M+MzgBXBUn4z0ht9nDvx/eKRj24mD3MHrTThsqnINwiVP6ajIQ1bsx77X9NE3zdL8DV2PY7Ld3AGWOF0ahKyo2v0kO9TF5idUb5y7ytGhADuZo5rsknWQtktYJvS8axaY+xAgVrOizgjauLiOTuUjLrApFrgBaLLEfWNzeXCOjzScTjr1Qz2MVdElf06o+IdsLl1HoIU/kvSa5p7uZ1DaEGcl2Kf8raudPUi5gU77DrN7Ur/WvUqNpRR+zG0aRKXLt636HlMEWMxJA1SJRd4b1O8zKmHPl9xD7x3IvK1YYqFQ8GiwyzEgOHJp14EFpQHF8pGT2VqHlwXHdGew2xYKsUyMSQfm6AaW6md5c3kwnKF+LMqwcX04qxzdD/Uk+DeGBWC+O0gzW0bhAPtaxIyXx8NfLKf5PL78Oh3R8Obn8ic+hOTfl6xM6vjTXldL+Tqgj72sdD0HMylNyMgWr4WTIzIbEcDIkhjhHbIfFOX1dn5OKxrf1qSHlVNYNBjFzwIlqOwGbKVgMwWBa/jfnjq8o8s1CdM3vcX5LKqot6orafh0yG/qPhpswm8nunL7O55T0zWDeKesmeaCT9FrUdTKEFvR5ScfDy0nlnL5uztF1peqATmfdBM04JNf6zF2q/HQWti7rBmGV0kyGZ21KpnVLeVbd0syxd2gqlfvqUkJWwzpa1Rcc/naldhdn58K0CcOI3Td4bI7dimI7+7lYgWjKtmu7d2vWDXEN9QzbphFI77ZncYa2CiJs9gn8v3EtympcRxM6cVzkxREbzKKZUyaUfUE+TheO6cRHM4nUB4VPsRvH2B6FvgTh72BKPqJtFc9qW/SUhgDps0loNlhmyUWxg49qXQG12pci8RJ+oe1X9CFGa8OGM9Hif8/DcsPwq32/kvTX4xA3m+z0a7euK8eKvbSveyNDFmw6Lhx3X88V5pduhU6FQ+j8y0Tr3J+NGih59u9Hz/xFp1nz8M9NYX8IiaMf9X9AYof4AUofQLoQ8gOMPoR0IT4CdPEP5pp7CAsAteQAAAAASUVORK5CYII=',
   mirror: 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAEcAAAB/CAMAAACKRy/tAAAAwFBMVEWfXB2fZmRbAkXQoFUdJGfTlqCfIo1aKJqxH3lLl+Swoe53Tx83Fx1bFy+tjEclMIzPMY7YyYjazevXyHjXnemkaYLCXo7UiT9wNMd8ScjEc1BsR0ynmYaAScm/nj8nImEQARwRBCRPJQ0aECiieCmvpYqdejBJGo8pFHOEUBmvpKRvKXVOADiunXFuKIvImTFjJxPa0qiKNoqVE3DEdS1iMROri4uPI4h7Fm2tijZHHHx8FoGvmEypiKKxpMjVqaY/jg4BAAAAQHRSTlP/////////////////////////////////////////AP//////////////////////////////////////////G04vwQAACiJJREFUeNrNmulim7oWhYWxsVMPTXqapj3n3lttzBCIXZN4HhK//1udtbcYBHHiDH+uqCyCzNLiYyMkuer3y2ncSK989bd6RWYWzCKiWTQL8BnMgvEHdQKvB53q86M6M+8STha9S3aF/Q/7CYIFnCwC9oP98Wf5RJ/kEwSRpiASP/j8qM5fU/dg58/wsfMn+Nhb9HE/kfyThPLDfqIFfOQZ+x/U4eeLOGlsRB9+vliJVZBY7VWZszqawjSMQkh9Skffp51Q8ud0OnCzCAPO79Jpdl3pPdxwnoWv92iqcR1WSvkDbALJ5RFO4/fo5GrMZxHWD57VuS2/SsWO8NHv1MF3wKN2DrOpq4DX+IwO6TRM52Sf5fuJb/05n+MbYTo+5yc9znvQ8ea9/MQsWSaVTG/em9+nx/C8TtibS7PzHtrFXpIZP9bxMDw2b75qyODaxUlv7s0ldrRW7Of58XqAN3TABy2adoWE4QOhZ8f1izpj6hg+Fgfo4MKyE8dVTUjZbphHnc9R69td6/b2xPGgJqQsN1chrlrfV+2GHEny/rKOe+VxW0jZbtIQdzxM5/OCAvc75i124ngSJJWQqtigjyE0SbgbR2FwzzSJ+2YOzMbxC9LKcqQqN52Qepccg9g/GgZaH6YHV7KuH7+4uGBHpVCpg1Yg413mYZw/YxG/t0y2j9PFhQip4JmO0Ol5PfL98lmPArMFpiwfjiQh4ydJmjqmD6YekZ8sb3Gj8a98f0UmU35c4XKI+QSqvLBCJ2Q+qQ83fnZrEkVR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',
@@ -298,7 +308,7 @@ const Sound = (() => {
     if (ac.state !== 'running' && !document.hidden) ac.resume().catch(() => {});
   }
   async function music() {
-    if (!ac || wanted === mood) return; const n = (wanted = mood), buf = await sound(n);
+    if (!ac || !mood || wanted === mood) return; const n = (wanted = mood), buf = await sound(n);
     if (wanted !== n) return; if (!buf) { wanted = ''; return; }
     const now = ac.currentTime; if (playing) { playing.v.gain.setTargetAtTime(0, now, 0.12); playing.s.stop(now + 0.8); }
     const s = ac.createBufferSource(), v = ac.createGain(); s.buffer = buf; s.loop = true; s.loopStart = PAD; s.loopEnd = PAD + LOOP[n]; v.gain.setValueAtTime(0, now); v.gain.linearRampToValueAtTime(1, now + 0.15);
@@ -315,10 +325,20 @@ const Sound = (() => {
     if (!on || !ac) return; const buf = await sound('fx'); if (!buf) return; const now = ac.currentTime; run = now - lastCoin < 0.55 ? Math.min(run + 1, STEPS.length - 1) : 0; lastCoin = now; if (ring) ring.v.gain.setTargetAtTime(0, now, 0.012);
     const s = ac.createBufferSource(), v = ac.createGain(); s.buffer = buf; s.playbackRate.value = 2 ** (STEPS[run] / 12); s.connect(v).connect(fxOut); s.start(0, AT.coin[0], AT.coin[1]); ring = { s, v };
   }
+  // an ending video's music. reel(url) only loads it; reel(url, at) starts it at second at() of the video
+  const reels = {}; let tape = null;
+  const reelFile = (u) => (reels[u] ??= fetch(u).then((r) => (r.ok ? r.arrayBuffer() : null)).catch(() => null).then((b) => { if (!b) delete reels[u]; return b; }));
+  const reelStop = () => { if (!tape) return; const now = ac.currentTime; tape.v.gain.setTargetAtTime(0, now, 0.05); tape.s.stop(now + 0.3); tape = null; };
+  async function reel(u, at) {
+    const f = await reelFile(u); if (!f || !at) return !!f; if (!on || !ac) return true;
+    const b = await new Promise((ok) => ac.decodeAudioData(f.slice(0), ok, () => ok(null))), p = at(); if (!b) return false; if (p == null || p >= b.duration) return true;
+    reelStop(); const s = ac.createBufferSource(), v = ac.createGain(); s.buffer = b; v.gain.value = 0.75; s.connect(v).connect(fxOut); s.start(0, p); tape = { s, v }; return true;
+  }
+  const hush = () => { mood = wanted = ''; if (playing) { const now = ac.currentTime; playing.v.gain.setTargetAtTime(0, now, 0.12); playing.s.stop(now + 0.8); playing = null; } };
   for (const e of ['pointerup', 'click', 'keydown']) addEventListener(e, start, true);
   document.addEventListener('visibilitychange', () => { if (!ac) return; if (document.hidden) ac.suspend(); else if (on) ac.resume().catch(() => {}); });
   return {
-    start, play, coin, coinStep: () => run, isOn: () => on, mood(m) { mood = m; music(); },
+    start, play, coin, reel, reelStop, hush, coinStep: () => run, isOn: () => on, mood(m) { mood = m; music(); },
     toggle() { on = !on; try { localStorage.setItem('escape-sound', on ? 'on' : 'off'); } catch {} if (on) start(); else ac?.suspend(); return on; },
   };
 })();
@@ -346,6 +366,13 @@ const ENDS = [
   { k: 'skip', name: 'SKIPPED YEAR', how: 'Not every ending is a good one…' },
   { k: 'true', name: 'TRUE ENDING', how: 'Few people ever get this far…' },
 ];
+// the shop right before Autopilot. Coins you spend still count for your best score
+const SHOP = [
+  { k: 'shield', name: 'Shield', does: 'Blocks one hit', cost: 40 },
+  { k: 'heart', name: 'Extra heart', does: 'One more life', cost: 50 },
+  { k: 'rocket', name: 'Rocket', does: 'Fly over all danger', cost: 50 },
+];
+const FLIGHT = 5;                                                               // seconds the rocket carries the hero over everything
 const NAMES = Object.keys(ITEMS), HEARTS = 3, STEP = 0.12, SAFE = 1.5;          // STEP: seconds to change lane. SAFE: seconds without damage after a hit
 const STARTS = ZONES.map((_, i) => ZONES.slice(0, i).reduce((a, q) => a + q.secs, 0)), END = ZONES.reduce((a, q) => a + q.secs, 0);
 const V0 = 11.5, V1 = 19;                                                       // lanes a second, first and last
@@ -367,6 +394,7 @@ function makeRun(rnd = Math.random) {
   const slime = (T, open) => { const o = open || pick([-1, 1]); add('slime', T, -o / 2, { wide: 1 }); return o; };
   const beam = (T, lane) => add('beam', T, lane);
   coins(1.4, 0, 6);
+  const CLEAR = WARN + 0.2;                                                    // a red lane only starts to blink when the row before it has passed
   ZONES.forEach((Z, zi) => {
     const s = STARTS[zi], e = s + Z.secs, itemAt = s + Z.secs * 0.6; let T = s + (zi ? 2.6 : 3.4), done = !Z.item, last = 0, n = 0; add('gate', s + (zi ? 0.6 : 0.9), 0, { zi });
     if (zi === 4) { add('boss', s + 2.2, 0); T = s + 4; }
@@ -384,11 +412,10 @@ function makeRun(rnd = Math.random) {
       else if (zi === 2) { copy(T, p > 0.35 && rnd() < 0.7); if (rnd() < 0.7) coins(T + 0.3, any(), 4); last = any(); }
       else if (zi === 3) { last = slime(T, open); if (rnd() < 0.75) coins(T - 0.3, last, 4); }
       else {
-        const m = n % 2 ? pick(['one', 'two']) : pick(['chest', 'slime', 'copy', 'swing', 'mix']);
+        const m = n % 2 ? pick(['one', 'two']) : pick(['chest', 'slime', 'copy', 'swing']); if (n % 2) T += Math.max(0, CLEAR - gap);
         if (m === 'one') { beam(T, last); last = pick(others(last)); } else if (m === 'two') { others(open).forEach((l) => beam(T, l)); last = open; }
-        else if (m === 'chest') { others(open).forEach((l) => add('chest', T, l)); last = open; } else if (m === 'slime') last = slime(T, open); else if (m === 'copy') copy(T, true); else if (m === 'swing') last = swing(T, open);
-        else { const o = others(open); beam(T, o[0]); add('chest', T, o[1]); last = open; }
-        if (rnd() < 0.7) coins(T + 0.2, last, 3);
+        else if (m === 'chest') { others(open).forEach((l) => add('chest', T, l)); last = open; } else if (m === 'slime') last = slime(T, open); else if (m === 'copy') copy(T, true); else last = swing(T, open);
+        if (rnd() < 0.7) coins(T + 0.2, last, 3); if (n % 2) T += Math.max(0, HOLD + 0.9 - gap);
       }
       T += gap;
     }
@@ -400,7 +427,7 @@ const MONSTER = { chest: 1, anchor: 1, mirror: 1, slime: 1, boss: 1 };
 const reach = (q) => (q.k === 'slime' ? 0.92 : q.k === 'boss' ? 0.6 : 0.52);       // how close, in lanes, counts as a hit
 
 // ------------------------------------------------------------ the secret fight: dodge what he throws, grab your item, it flies back at him
-const ROUNDS = [{ item: 'lantern', k: 'chest', rows: 3, gap: 1.1, say: 'A FRESH START!' }, { item: 'tag', k: 'anchor', rows: 5, gap: 0.86, say: 'MY OWN PRICE!' }, { item: 'cloak', k: 'mirror', rows: 5, gap: 0.94, say: 'NOBODY WATCHING!' }, { item: 'lens', k: 'slime', rows: 7, gap: 0.76, say: 'TIMES 12!' }];
+const ROUNDS = [{ item: 'lantern', k: 'chest', rows: 3, gap: 1.15, say: 'A FRESH START!' }, { item: 'tag', k: 'anchor', rows: 5, gap: 0.96, say: 'MY OWN PRICE!' }, { item: 'cloak', k: 'mirror', rows: 5, gap: 1.02, say: 'NOBODY WATCHING!' }, { item: 'lens', k: 'slime', rows: 6, gap: 1.18, say: 'TIMES 12!' }];
 function wave(n, T, again, rnd = Math.random) {   // one round of throws, ending with the item. `again`: the item was missed, so a short one
   const out = [], pick = (a) => a[Math.floor(rnd() * a.length)], any = () => pick([-1, 0, 1]), others = (x) => [-1, 0, 1].filter((l) => l !== x), Q = ROUNDS[n];
   const add = (k, lane, o) => out.push({ k, T, lane, x: lane, to: lane, ph: 0, fly: k !== 'beam', ...o });
@@ -439,10 +466,21 @@ const pics = Promise.all(Object.entries(window.SPRITES).map(async ([n, src]) => 
     for (let j = 0; j < 40; j++) for (let i = 0; i < 94; i++) { x.fillStyle = i > 70 - j / 5 ? '#372A52' : i > 58 && (i + j) % 2 ? '#443562' : (i * 7 + j * 13) % 29 === 0 ? '#5C4A80' : '#4E3D70'; if (i > 5 && i < 90) x.fillRect(i, 30 + j, 1, 1); }
     x.fillStyle = K; x.fillRect(0, 24, 94, 13); x.fillStyle = '#F0163C'; x.fillRect(0, 26, 94, 9); x.fillStyle = '#FF7A90'; x.fillRect(0, 26, 94, 2); x.fillStyle = '#FFB0C0'; for (const i of [18, 34, 50, 66, 80]) x.fillRect(i, 28, 5, 5); x.fillStyle = '#9A0A26'; x.fillRect(0, 33, 94, 2); S.autoBack = { c: b, w: 94, h: 70 };
     { const f = S.front, c = A.canvas(f.w, f.h), y = c.getContext('2d'); y.drawImage(f.c, 0, 0); const im = y.getImageData(0, 0, f.w, f.h); for (let i = 0; i < im.data.length; i += 4) { const v = im.data[i] * 0.3 + im.data[i + 1] * 0.5 + im.data[i + 2] * 0.2; im.data[i] = v * 0.78; im.data[i + 1] = v * 0.7; im.data[i + 2] = Math.min(255, v * 1.05); } y.putImageData(im, 0, 0); S.grey = { ...f, c }; }
+    {                                      // the shop: a stall with the goblin from the last episode behind the counter
+      const c = A.canvas(96, 104), x = c.getContext('2d'), q = (a, X, Y, w, h) => { x.fillStyle = a; x.fillRect(X, Y, w, h); };
+      for (const X of [6, 84]) { q(K, X - 1, 30, 8, 70); q('#8F4A28', X, 30, 6, 70); q('#B8653A', X, 30, 2, 70); }
+      x.drawImage(S.gob.c, 26, 28);
+      q(K, 0, 72, 96, 32); for (let i = 0; i < 12; i++) { q(i % 2 ? '#9A5230' : '#8A4526', 1 + i * 8, 76, 7, 26); q('#B8653A', 1 + i * 8, 76, 1, 26); } q('#D98A48', 1, 73, 94, 4); q('#F2B46A', 1, 73, 94, 1);
+      A.drawSpr(x, 'shield', 15, 66, 1, { anchor: 'c' }); A.drawSpr(x, 'rocket', 82, 64, 1, { anchor: 'c' });
+      q(K, 0, 13, 96, 20); for (let i = 0; i < 8; i++) { const a = i % 2 ? '#F4EFE2' : '#2F9A50', X = i * 12; q(a, X, 14, 12, 17); q(i % 2 ? '#CFC6B4' : '#1F6E38', X, 28, 12, 3); q(K, X + 1, 33, 10, 3); q(a, X + 1, 31, 10, 4); } q('#C8352E', 0, 14, 96, 2);
+      q(K, 22, 0, 52, 18); q('#8F4A28', 23, 1, 50, 16); q('#FFE9B0', 25, 3, 46, 12); A.ptext(x, 'SHOP', 48.5, 9.5, 1, { fill: ['#5A2A08', '#5A2A08'], depth: 0 }); S.shop = { c, w: 96, h: 104 };
+    }
     // faded "?" versions of the items for empty slots
     for (const n of NAMES) S[n + '?'] = { ...S[n], c: A.silhouette(S[n].c, '#3A2F6A') };
   });
 A.spr.icHomeDark = { ...A.spr.icHome, c: (() => { const c = A.canvas(11, 10), x = c.getContext('2d'); x.drawImage(A.silhouette(A.spr.icHome.c, '#2A1238'), 0, 0); x.fillStyle = '#FFE9A8'; x.fillRect(4, 7, 3, 3); return c; })() };
+A.defSprite('shield', ['KKKKKKKKKKK', 'KCCCCCWWWWK', 'KCLLLCWGGWK', 'KCLLLCWGGWK', 'KCLLLCWGGWK', 'KCCCCCWWWWK', '.KCLLCWGWK.', '.KCCLCWGWK.', '..KCCCWWK..', '...KCCWK...', '....KKK....'], { K: '#0B1A3A', C: '#2E7BE8', L: '#6FC0FF', W: '#EAF4FF', G: '#B8D4F4' });
+A.defSprite('rocket', ['.....K.....', '....KRK....', '...KRRRK...', '...KWWWK...', '..KWWWGGK..', '..KWCCCGK..', '..KWCLCGK..', '..KWCCCGK..', '.KKWWWGGKK.', 'KRKWWWGGKRK', 'KRRKWWGKRRK', 'KRKKKKKKKRK', 'KK.KYYYK.KK', '....YOY....', '.....O.....'], { K: '#1A0A20', R: '#E8402C', W: '#FFF8E0', G: '#C9BFD8', C: '#2E7BE8', L: '#BFE6FF', Y: '#FFD23A', O: '#FF7A1E' });
 A.defSprite('bread', ['...BBBBBB...', '.BBOLLLOOBB.', 'BOLLOOLLOOOB', 'BOLOOOLOOOOB', 'BOOOLOOOLOOB', 'BOOOOOOOOODB', '.BDDDDDDDDB.', '..BBBBBBBB..'], { B: '#5A2A08', O: '#E8A04A', L: '#FFD08A', D: '#B86A20' });
 A.defSprite('door', ['....KKKKKK....', '..KKWWWWWWKK..', '.KWWWWWWWWWWK.', '.KWWWWWWWWWWK.', 'KWWWWWWWWWWWWK', 'KWWWWWWWWWWWWK', 'KWWWWWWWWWWWWK', 'KWWWWWWWWWWWWK', 'KWWWWWWWWWWWWK', 'KWWWWWWWWWWWWK', 'KWWWWWWWWWWWWK', 'KWWWWWWWWWWWWK', 'KWWWWWWWWWWWWK', 'KWWWWWWWWWWWWK'], { K: '#8F4A14', W: '#FFF6C8' });
 
@@ -520,7 +558,7 @@ function arch(d, label, c, dark) {         // the gate into the next dungeon
 const pop = (s, x, y, st = 'gold', c = 2) => { if (pops.length > 9) pops.shift(); pops.push({ s, x, y, st, c, p: 0 }); };
 function burst(x, y, cols, n = 12, v = 230) { if (calm) n = Math.ceil(n / 3); for (let i = 0; i < n; i++) { const a = Math.random() * 6.3, q = v * (0.4 + Math.random() * 0.8); parts.push({ x, y, vx: Math.cos(a) * q, vy: Math.sin(a) * q - 90, c: cols[i % cols.length], s: 3 + Math.random() * 5, l: 0.55 + Math.random() * 0.4, p: 0 }); } if (parts.length > 260) parts.splice(0, parts.length - 260); }
 function tickEffects(d) { shakeT = Math.max(0, shakeT - d); for (const q of pops) q.p += d / 0.85; pops = pops.filter((q) => q.p < 1); for (const q of parts) { q.p += d / q.l; q.x += q.vx * d; q.y += q.vy * d; q.vy += 620 * d; } parts = parts.filter((q) => q.p < 1); }
-function drawEffects() { for (const q of parts) { g.globalAlpha = 1 - q.p * q.p; R(q.c, q.x, q.y, q.s, q.s); } g.globalAlpha = 1; for (const q of pops) TX(q.s, clamp(q.x, 40, W - 40), q.y - 46 * (1 - (1 - q.p) ** 2), q.c, q.st, { alpha: Math.min(1, (1 - q.p) * 3) }); }
+function drawEffects() { for (const q of parts) { g.globalAlpha = 1 - q.p * q.p; R(q.c, q.x, q.y, q.s, q.s); } g.globalAlpha = 1; for (const q of pops) TX(q.s, clamp(q.x, Math.min(W / 2, q.s.length * q.c * 3.7 + 8), Math.max(W / 2, W - q.s.length * q.c * 3.7 - 8)), q.y - 46 * (1 - (1 - q.p) ** 2), q.c, q.st, { alpha: Math.min(1, (1 - q.p) * 3) }); }
 const PARTY = ['#FFD23A', '#FF5A8A', '#45E3F5', '#7EF26A', '#FFFFFF'];
 function falling(n, cols, v, drift = 20) { if (calm) n >>= 2; for (let i = 0; i < n; i++) { const s = 2 + Math.floor(rnd(i * 3) * 3), y = (rnd(i * 7) * (H + 40) + t * v * (0.6 + rnd(i) * 0.8)) % (H + 40) - 20; R(cols[i % cols.length], rnd(i * 13) * W + Math.sin(t * 1.3 + i) * drift, y, s, s); } }
 function scene(n, foot, y, pan = 0.5) {    // a whole picture from the episodes, with its ground line at height y. Returns its scale and left edge
@@ -530,11 +568,27 @@ function scene(n, foot, y, pan = 0.5) {    // a whole picture from the episodes,
 function icon(n, h) { const q = A.spr[n], c = document.createElement('canvas'); c.className = 'ic'; c.width = q.w; c.height = q.h; c.getContext('2d').drawImage(q.c, 0, 0); c.style.height = `calc(var(--z)*${h})`; c.style.width = `calc(var(--z)*${(h * q.w) / q.h})`; c.setAttribute('aria-hidden', 'true'); return c; }
 </script>
 <script>
+/* The ending videos: endings/<name>.mp4, each with its own music in endings/<name>.mp3.
+   The picture plays silent and the music goes through Sound, because phones only start silent videos by themselves.
+   Film.play(name, then) shows one and calls then() when it is over, skipped, or can't be shown. */
+const Film = (() => {
+  const box = $('film'), v = $('reel'), ask = $('watch'), src = (k, e) => `endings/${k}.${e}`; let now = null, then = null, wait = 0;
+  const prep = (k) => { if (now || v.dataset.k === k) return; v.dataset.k = k; v.src = src(k, 'mp4'); v.preload = 'auto'; v.load(); Sound.reel(src(k, 'mp3')); };
+  const over = () => { if (!now) return; const f = then; now = then = null; clearTimeout(wait); v.pause(); Sound.reelStop(); box.hidden = true; f(); };
+  const sync = async () => { const k = now; if (!k || v.paused) return; const ok = await Sound.reel(src(k, 'mp3'), () => (now === k && !v.paused ? v.currentTime : null)); if (!ok && now === k) v.muted = !Sound.isOn(); };      // no music file: use the video's own sound
+  const go = () => { ask.hidden = true; clearTimeout(wait); wait = setTimeout(over, 12000); v.play()?.catch((e) => { if (now && e.name === 'NotAllowedError') { clearTimeout(wait); ask.hidden = false; ask.focus(); } }); };
+  v.addEventListener('playing', () => { clearTimeout(wait); sync(); }); v.addEventListener('waiting', () => Sound.reelStop()); v.addEventListener('pause', () => Sound.reelStop()); v.addEventListener('ended', over); v.addEventListener('error', over);
+  ask.onclick = go; $('skip').onclick = () => { Sound.play('tap'); over(); };
+  document.addEventListener('visibilitychange', () => { if (!now) return; if (document.hidden) { clearTimeout(wait); v.pause(); } else go(); });
+  return { prep, sync, skip: over, play(k, f) { prep(k); now = k; then = f; box.hidden = false; v.muted = true; if (v.error) return over(); try { v.currentTime = 0; } catch {} $('skip').focus({ preventScroll: true }); go(); } };
+})();
+</script>
+<script>
 /* Escape the Mindset Dungeon. One run: start card, five dungeons, the exit, and one hidden door.
    `rt` is the clock of the run, `run` everything in the dungeon, `got` the lost items found so far. */
 'use strict';
 const ui = $('ui'), touch = () => !matchMedia('(hover:hover)').matches;
-let mode = 'title', run = [], rt = 0, lane = 0, hx = 0, hearts = HEARTS, coinsN = 0, got = [], inv = 0, power = null, from = 0, by = '', endT = 0, flash = 0, banner = null, zone = -1, chase = 0, bossX = 0, duel = null, paused = false, lean = 0, hop = 0, slotPop = 0, final = null, missed = [], nudge = 0;
+let mode = 'title', run = [], rt = 0, lane = 0, hx = 0, hearts = HEARTS, coinsN = 0, got = [], inv = 0, power = null, from = 0, by = '', endT = 0, flash = 0, banner = null, zone = -1, chase = 0, bossX = 0, duel = null, paused = false, lean = 0, hop = 0, slotPop = 0, final = null, missed = [], nudge = 0, spent = 0, bought = new Set(), shield = false, shopped = false, fly = 0, flyOf = 1, flyH = 0, fuel = false;
 let save = { best: 0, ends: [] }; try { save = { ...save, ...JSON.parse(localStorage.getItem('escape-save') || '{}') }; } catch {}
 const keep = () => { try { localStorage.setItem('escape-save', JSON.stringify(save)); } catch {} };
 const live = () => mode === 'run' || mode === 'duel', fx = (n, p) => { if (mode !== 'title') Sound.play(n, p); }, spoken = (s) => { $('live').textContent = s; };
@@ -542,7 +596,7 @@ const say = (a, b, l = 2.4, st = 'gold') => { if (mode === 'title') return; bann
 const BY = { chest: 0, anchor: 1, mirror: 2, slime: 3, auto: 4 };
 
 // ------------------------------------------------------------ the run
-function reset() { run = makeRun(); rt = 0; lane = hx = 0; hearts = HEARTS; coinsN = 0; got = []; inv = 0; power = null; from = 0; by = ''; flash = 0; banner = null; zone = -1; chase = 0; bossX = 0; duel = null; parts = []; pops = []; hop = 0; slotPop = 0; missed = []; nudge = 0; }
+function reset() { run = makeRun(); rt = 0; lane = hx = 0; hearts = HEARTS; coinsN = 0; got = []; inv = 0; power = null; from = 0; by = ''; flash = 0; banner = null; zone = -1; chase = 0; bossX = 0; duel = null; parts = []; pops = []; hop = 0; slotPop = 0; missed = []; nudge = 0; spent = 0; bought = new Set(); shield = false; shopped = false; fly = flyH = 0; fuel = false; }
 function start() { reset(); screen('run'); Sound.start(); Sound.mood('dash'); fx('gate'); spoken('Run! Left and right to change lanes.'); }
 function move(d) {
   if (paused || !live()) return; const n = clamp(lane + d, -1, 1); if (n === lane) { lean = d * 0.5; return; } lane = n; fx('slide', 0.95 + Math.random() * 0.15);
@@ -550,7 +604,9 @@ function move(d) {
 const ahead = (q) => dist(q.T) - dist(rt);
 const swingX = (q, at) => lerp(q.lane, q.to, 0.5 + 0.5 * Math.sin(at * 2.3 + q.ph));
 function hurt(n) {
-  if (inv > 0 || (power && power.n === 'cloak')) return; by = duel ? 'auto' : n; hearts--; inv = SAFE; shake(0.35); burst(SX(hx, 0), gy - 50, ['#FF5A4A', '#FFFFFF', '#FFC928'], 16); fx('hit'); pop('OUCH!', SX(hx, 0), gy - 110, 'red', 3); if (navigator.vibrate && !calm) try { navigator.vibrate(60); } catch {}
+  if (inv > 0 || fly > 0 || (power && power.n === 'cloak')) return;
+  if (shield) { shield = false; inv = SAFE; fx('power'); shake(0.15); burst(SX(hx, 0), gy - 50, ['#6FC0FF', '#EAF4FF', '#2E7BE8'], 22); pop('BLOCKED!', SX(hx, 0), gy - 110, 'cyan', 3); return; }
+  by = duel ? 'auto' : n; hearts--; inv = SAFE; shake(0.35); burst(SX(hx, 0), gy - 50, ['#FF5A4A', '#FFFFFF', '#FFC928'], 16); fx('hit'); pop('OUCH!', SX(hx, 0), gy - 110, 'red', 3); if (navigator.vibrate && !calm) try { navigator.vibrate(60); } catch {}
   if (hearts <= 0) { mode = 'out'; endT = 1.5; $('home').hidden = true; Sound.mood('lost'); Sound.play('lose'); if (duel) duel.lost = true; say(duel ? 'AUTOPILOT WINS' : 'CAUGHT!', '', 9, 'red'); }
 }
 function take(q) {
@@ -564,8 +620,10 @@ function take(q) {
   }
 }
 function stepRun(d) {
-  const was = rt; rt += d; const go = dist(rt) - dist(was); inv = Math.max(0, inv - d); if (power && (power.l -= d) <= 0) power = null;
+  const was = rt; rt += d; const go = dist(rt) - dist(was); inv = Math.max(0, inv - d); if (power && (power.l -= d) <= 0) power = null; if (fly > 0 && (fly -= d) <= 0) { fly = 0; inv = Math.max(inv, 1); }
   const s = d / STEP; hx = Math.abs(lane - hx) <= s ? lane : hx + Math.sign(lane - hx) * s;
+  if (fuel && mode === 'run' && run.some((q) => !q.done && (MONSTER[q.k] || q.k === 'beam') && q.T > rt && q.T < rt + 0.9)) { fuel = false; launch(FLIGHT); }      // the rocket waits for the first attack
+  if (mode === 'run' && !shopped && rt >= STARTS[4] - 0.04) { shopped = true; shop(); return; }
   const zi = zoneAt(rt); if (zi !== zone) { zone = zi; if (mode !== 'title') { say(ZONES[zi].name, ZONES[zi].hint, 2.9, zi === 4 ? 'red' : 'gold'); if (zi) fx(zi === 4 ? 'roar' : 'gate'); if (zi === 4) Sound.mood('chase'); } }
   while (from < run.length && run[from].T < rt - 0.6) from++;
   let aim = null;
@@ -577,7 +635,7 @@ function stepRun(d) {
     if (q.k === 'item' && !q.done && mode !== 'duel' && a < -0.5 && !missed.includes(q.item)) { missed.push(q.item); if (mode === 'run') { fx('miss'); if (missed.length === 1) say('ITEM MISSED!', 'Keep running! But one door just locked…', 2.8, 'red'); else say('ITEM MISSED!', '', 1.2, 'red'); } }
     if (q.done || a > 0.5 || b < -0.5) continue; const off = Math.abs(hx - q.x);
     if (q.k === 'coin' || q.k === 'item' || q.k === 'heart') { if (off < 0.55) take(q); }
-    else if (MONSTER[q.k] && off < reach(q)) { if (power && power.n === 'cloak' && !q.done) { q.done = true; pop('MISSED YOU!', SX(hx, 0), gy - 110, 'cyan', 2); } else { hurt(q.k === 'boss' ? 'auto' : q.k); q.done = true; } }
+    else if (MONSTER[q.k] && off < reach(q)) { if (fly > 0) q.done = true; else if (power && power.n === 'cloak' && !q.done) { q.done = true; pop('MISSED YOU!', SX(hx, 0), gy - 110, 'cyan', 2); } else { hurt(q.k === 'boss' ? 'auto' : q.k); q.done = true; } }
   }
   if (mode === 'duel') return;
   if (zone === 4 && rt > STARTS[4] + 2.6 && rt < END - 0.8) chase = Math.min(1, chase + d * 1.6); else chase = Math.max(0, chase - d * 2); bossX += ((aim ?? hx * 0.6) - bossX) * Math.min(1, d * 7);
@@ -587,11 +645,11 @@ function stepRun(d) {
 // ------------------------------------------------------------ the secret fight
 // Autopilot takes the four items and runs ahead, throwing monsters. Every item you grab back flies at him; four hits win.
 function secret(again) {
-  if (again) hearts = HEARTS; inv = 0; power = null; lane = hx = 0; chase = 0; flash = 0; pops = []; parts = []; zone = 4; rt = END; run = []; from = 0; got = []; missed = []; bossX = 0;
-  screen('duel'); Sound.mood('duel'); fx('roar'); duel = { n: 0, ph: 'intro', p: 0, l: again ? 1.2 : 2.6, hit: 0, toss: 0 }; say('AUTOPILOT', 'He took your items! Grab them back!', again ? 1.6 : 3, 'red');
+  if (again) { hearts = HEARTS + bought.has('heart'); shield = bought.has('shield'); } inv = 0; power = null; lane = hx = 0; chase = 0; flash = 0; pops = []; parts = []; zone = 4; rt = END; run = []; from = 0; got = []; missed = []; bossX = 0;
+  screen('duel'); Sound.mood('duel'); fx('roar'); duel = { n: 0, ph: 'intro', p: 0, l: again ? 1.2 : 2.6, hit: 0, toss: 0 }; say('AUTOPILOT', 'He took your items! Grab them back!', again ? 1.6 : 3, 'red'); fly = flyH = 0; fuel = false;
 }
 const phase = (n, l) => { duel.ph = n; duel.p = 0; duel.l = l; };
-function throwAll(again) { run = wave(duel.n, rt + FLY + 0.55, again); from = 0; phase('fight', 1e9); }
+function throwAll(again) { run = wave(duel.n, rt + FLY + 0.55, again); from = 0; if (!duel.n && !again && bought.has('rocket')) launch(Math.max(...run.filter((m) => MONSTER[m.k]).map((m) => m.T)) - rt + 0.2); phase('fight', 1e9); }
 function stepDuel(d) {
   const q = duel; q.p += d; q.hit = Math.max(0, q.hit - d); q.toss = Math.max(0, q.toss - d); stepRun(d); if (mode !== 'duel') return;
   let tossed = false; for (const m of run) if (m.fly && !m.thrown && m.T - rt <= FLY) { m.thrown = tossed = true; m.x0 = bossX; } if (tossed) { q.toss = 0.28; fx('slide', 0.62); }
@@ -606,12 +664,13 @@ function stepDuel(d) {
 // ------------------------------------------------------------ time
 function tick(d) {
   if (paused) return; t += d; tickEffects(d); lean *= Math.max(0, 1 - d * 10); slotPop = Math.max(0, slotPop - d * 1.6); if (banner) { banner.p += d; if ((banner.l -= d) <= 0) banner = null; }
-  nudge = Math.max(0, nudge - d);
+  nudge = Math.max(0, nudge - d); flyH += ((fly > 0.3 ? 1 : 0) - flyH) * Math.min(1, d * 9);
   if (mode === 'title') { hop += d; if (rt > END - 3) { reset(); rt = 1; } hearts = HEARTS; inv = 0; power = null; dodge(0.7); stepRun(d); banner = null; pops = []; }
   else if (mode === 'run') stepRun(d); else if (mode === 'duel') stepDuel(d);
-  else if (mode === 'out') { if ((endT -= d) <= 0) result(duel && duel.lost ? 'skip' : null); }
-  else if (mode === 'exit') { flash = Math.min(1, flash + d * 1.6); if ((endT -= d) <= 0) { if (got.length === 4) secret(); else result('escape'); } }
-  else if (mode === 'boom') { rt += d; if (Math.random() < d * 14) burst(SX(bossX, BD) + (Math.random() - 0.5) * 90, SY(BD, 0.6 + Math.random() * 2), ['#F0163C', '#C9A0F0', '#FFFFFF'], 6); flash = clamp(1 - (endT - 0) / 0.6); if ((endT -= d) <= 0) result('true'); }
+  else if (mode === 'shop') { const m = d / STEP; hx = Math.abs(lane - hx) <= m ? lane : hx + Math.sign(lane - hx) * m; }
+  else if (mode === 'out') { if ((endT -= d) <= 0) finish(duel && duel.lost ? 'skip' : null); }
+  else if (mode === 'exit') { flash = Math.min(1, flash + d * 1.6); if ((endT -= d) <= 0) { if (got.length === 4) secret(); else finish('escape'); } }
+  else if (mode === 'boom') { rt += d; if (Math.random() < d * 14) burst(SX(bossX, BD) + (Math.random() - 0.5) * 90, SY(BD, 0.6 + Math.random() * 2), ['#F0163C', '#C9A0F0', '#FFFFFF'], 6); flash = clamp(1 - (endT - 0) / 0.6); if ((endT -= d) <= 0) finish('true'); }
 }
 function blocked(look) {                   // lanes that will hurt within `look` seconds (used by the start screen's little demo, and by the tests)
   const b = new Set(); for (let i = from; i < run.length; i++) { const q = run[i], l = q.T - rt; if (l > look) break; if (q.done || (l < -0.05 && q.k !== 'beam') || l < -HOLD) continue; if (q.k === 'beam') b.add(q.lane); else if (q.k === 'mirror') { if (q.locked) b.add(q.lane); } else if (MONSTER[q.k]) for (const n of [-1, 0, 1]) { const x = q.k === 'anchor' ? swingX(q, q.T) : q.x; if (Math.abs(n - x) < reach(q)) b.add(n); } } return b;
@@ -620,9 +679,16 @@ function dodge(look) { const b = blocked(look); if (!b.has(lane)) { return; } co
 
 // ------------------------------------------------------------ picture
 const COL = [['#A8324A', '#6A1A34'], ['#3A78C0', '#1E4478'], ['#A03AC0', '#642A8E'], ['#3E9A6A', '#1F5C4C'], ['#4A3EA0', '#25205C']];
+const launch = (s) => { fly = flyOf = s; fx('power'); shake(0.2); pop('LIFT-OFF!', SX(hx, 0), gy - 178, 'gold', 3); };
+function jet(up) {                         // the rocket on his back, with fire under it
+  const X = SX(hx, 0), Y = SY(0, up), k = calm ? 1 : Math.floor(t * 20) % 3, w = (n) => R(n[0], X - n[1] / 2, Y - 34 + n[3], n[1], n[2]); w(['#FF7A1E', 16, 30 + k * 7, 0]); w(['#FFD23A', 10, 20 + k * 5, 0]); w(['#FFF8E0', 5, 10 + k * 3, 0]); put('rocket', hx, 0, 1.2, { up: up + 0.16, rot: (lane - hx) * 0.16 });
+}
+function bubble() {                        // the shield: a ring of blue blocks around the hero
+  const X = SX(hx, 0), Y = SY(0, flyH * 1.15) - 50, n = 26, e = calm ? 0 : t * 1.5; g.save(); g.globalAlpha *= 0.16; g.fillStyle = '#6FC0FF'; g.beginPath(); g.ellipse(X, Y, 46, 60, 0, 0, 7); g.fill(); g.globalAlpha = 0.95; for (let i = 0; i < n; i++) { const a = (i / n) * 6.283 + e, v = i % 5 === 0; R(v ? '#FFFFFF' : i % 2 ? '#6FC0FF' : '#2E7BE8', X + Math.cos(a) * 46 - 3, Y + Math.sin(a) * 60 - 3, v ? 7 : 6, v ? 7 : 6); } g.restore();
+}
 function hero() {
-  const stepN = calm ? 1 : [0, 1, 2, 1][Math.floor(t * 11) % 4], cloak = power && power.n === 'cloak'; shadow(hx, 0, 0.3); if (inv > 0 && mode !== 'out' && Math.floor(t * 14) % 2) return;
-  put('run' + stepN, hx, 0, 1.75, { up: calm ? 0 : stepN === 1 ? 0.05 : 0, rot: (lane - hx) * 0.16 + lean * 0.12, alpha: cloak ? 0.5 : 1 }); if (cloak) put('cloak', hx, 0, 1.95, { alpha: power.l < 1 && Math.floor(t * 10) % 2 ? 0.45 : 0.88, up: 0.06 + (stepN === 1 ? 0.05 : 0), rot: (lane - hx) * 0.16 });
+  const stepN = calm ? 1 : [0, 1, 2, 1][Math.floor(t * 11) % 4], cloak = power && power.n === 'cloak', high = flyH > 0.02 ? flyH * 1.15 + (calm ? 0 : Math.sin(t * 9) * 0.04 * flyH) : 0; shadow(hx, 0, 0.3 - 0.1 * flyH); if (shield && mode !== 'title') bubble(); if (inv > 0 && mode !== 'out' && Math.floor(t * 14) % 2) return;
+  put('run' + (high ? 1 : stepN), hx, 0, 1.75, { up: high || (calm ? 0 : stepN === 1 ? 0.05 : 0), rot: (lane - hx) * 0.16 + lean * 0.12, alpha: cloak ? 0.5 : 1 }); if (cloak) put('cloak', hx, 0, 1.95, { alpha: power.l < 1 && Math.floor(t * 10) % 2 ? 0.45 : 0.88, up: high + 0.06 + (stepN === 1 ? 0.05 : 0), rot: (lane - hx) * 0.16 }); if (high) jet(high);
 }
 function thing(q) {
   const a = ahead(q), T0 = q.T - rt, bob = calm ? 0 : Math.abs(Math.sin(t * 6 + q.T * 9)) * 0.07;
@@ -658,7 +724,8 @@ function flying(q) {                       // a throw: up in an arc from his han
 function boss() {
   const q = duel, boom = mode === 'boom', gone = boom ? 1 - clamp(endT / 2.2) : 0, big = 2.5, j = q.hit > 0 && !calm ? (Math.random() - 0.5) * 0.2 : 0, bob = calm ? 0 : Math.abs(Math.sin(t * 9)) * 0.1;
   if (boom) { const d = 6 + endT * 9; light(0, d, '#ffd23a', 4); arch(d, '?', '#E0A020', '#8A5A08'); const x = SX(-1.36, d), w = 2.72 * L * P(d), y = SY(d, 3.3), h = SY(d) - y; R('#FFE27A', x, y, w, h); R('#FFF6C8', x + w * 0.16, y + h * 0.08, w * 0.68, h * 0.92); }
-  for (const m of run) if (m.fly && MONSTER[m.k] && m.k !== 'mirror' && !m.done && m.T - rt < FLY + 0.35 && m.T > rt - 0.05) for (const l of m.wide ? [m.x - 0.5, m.x + 0.5] : [m.lane]) strip(l, -2, BD, '#F0163C', 0.26);
+  const row = run.find((m) => (MONSTER[m.k] || m.k === 'beam') && !m.gone && m.T > rt - (m.k === 'beam' ? HOLD : 0.05));      // red floor for the next row only, never for two at once
+  for (const m of run) if (row && m.T === row.T && m.fly && MONSTER[m.k] && m.k !== 'mirror' && !m.done && m.T - rt < FLY + 0.35) for (const l of m.wide ? [m.x - 0.5, m.x + 0.5] : [m.lane]) strip(l, -2, BD, '#F0163C', 0.26);
   light(bossX, BD, '#ff2e5a', 1.6); shadow(bossX, BD, 0.8 * (1 - gone));
   if (!boom) { const s = 1 + q.toss * 0.7; put('auto', bossX + j, BD, big, { up: bob, sy: s, sx: 2 - s }); if (q.hit > 0.2) put('auto!', bossX + j, BD, big, { up: bob, sy: s, sx: 2 - s, alpha: 0.8 }); }
   else if (gone < 1) { const s = A.spr.auto, p = P(BD) * big; for (let i = 0; i < 16; i++) { const sy = (i * s.h) / 16, off = calm ? 0 : (rnd(i + Math.floor(t * 16)) - 0.5) * 160 * gone; g.globalAlpha = (1 - gone) * (rnd(i * 3 + Math.floor(t * 12)) > gone * 0.6 ? 1 : 0.2); g.imageSmoothingEnabled = false; g.drawImage(s.c, 0, sy, s.w, s.h / 16, SX(bossX, BD) - (s.w * p) / 2 + off, SY(BD) - s.h * p + sy * p, s.w * p, (s.h / 16) * p + 1); } g.globalAlpha = 1; }
@@ -672,14 +739,16 @@ function fight() {                         // over everything else: items in the
 function things() {
   if (duel) boss();
   let i = from; while (i < run.length && ahead(run[i]) < FAR) i++; let me = false;
-  for (i--; i >= from; i--) { const q = run[i]; if (q.k === 'beam' || q.gone) continue; const a = ahead(q); if (!me && a < 0) { hero(); me = true; } if (a < -2.2 || (q.done && !MONSTER[q.k]) || (q.fly && !q.thrown)) continue; if (q.done && a < -0.4) continue; if (q.fly) flying(q); else thing(q); } if (!me) hero();
+  for (i--; i >= from; i--) { const q = run[i]; if (q.k === 'beam' || q.gone) continue; const a = ahead(q); if (!me && a < 0) { hero(); me = true; } if (a < -2.2 || (q.done && !MONSTER[q.k]) || (q.fly && !q.thrown)) continue; if (q.done && a < -0.4) continue; if (q.fly) flying(q); else thing(q); } if (mode === 'shop') { const x = 0.62; light(x, 1.3, '#ffd23a', 3.4); shadow(x, 1.3, 1.1); put('shop', x, 1.3, 2.05); hero(); } else if (!me) hero();
   if (chase > 0) { const y = H + 150 * (1 - chase) + (calm ? 0 : Math.sin(t * 9) * 3); A.drawSpr(g, 'autoBack', SX(bossX * 0.92, 0), y + 52, 2.1, { anchor: 'bc', outline: '#FF2E5A', ow: 1.5 }); }
 }
 function hud() {
-  const X = 64, w = W - 128, bw = Math.min(w, 420), bx = C - bw / 2, p = mode === 'duel' || mode === 'boom' || duel ? 1 : clamp(rt / END); A.drawSpr(g, 'coinIcon', C - 12 - String(coinsN).length * 12, 27, 3, { anchor: 'c' }); TX(coinsN, C + 14, 27, 3, power && power.n === 'lens' ? 'cyan' : 'gold');
+  const X = 64, w = W - 128, bw = Math.min(w, 420), bx = C - bw / 2, p = mode === 'duel' || mode === 'boom' || duel ? 1 : clamp(rt / END); A.drawSpr(g, 'coinIcon', C - 12 - String(coinsN - spent).length * 12, 27, 3, { anchor: 'c' }); TX(coinsN - spent, C + 14, 27, 3, power && power.n === 'lens' ? 'cyan' : 'gold');
   if (!duel) { R(K, bx - 3, 45, bw + 6, 13); ZONES.forEach((q, i) => { const a = bx + (bw * STARTS[i]) / END, n = (bw * q.secs) / END; R('#1B1238', a, 48, n - 1, 7); const f = clamp((rt - STARTS[i]) / q.secs); R(['#E0446A', '#4A9AF0', '#C05AF0', '#5FD07A', '#FF2E5A'][i], a, 48, (n - 1) * f, 7); }); A.drawSpr(g, 'door', bx + bw + 1, 60, 1.3, { anchor: 'bc' }); A.drawSpr(g, 'front', bx + bw * p, 63, 0.42, { anchor: 'bc', outline: '#FFFFFF', ow: 1 }); }
   for (let i = 0; i < Math.max(HEARTS, hearts); i++) A.drawSpr(g, 'heart', 24 + i * 25, 76, 2.5, { anchor: 'c', alpha: i < hearts ? 1 : 0.22 });
   NAMES.forEach((n, i) => { const x = W - 111 + i * 29, on = got.includes(n), last = got.at(-1) === n ? slotPop : 0; R(K, x - 13, 62, 27, 29); R(on ? '#5A3A0A' : '#1B1238', x - 11, 64, 23, 25); const q = A.spr[n], s = (20 / Math.max(q.w, q.h)) * (1 + last); A.drawSpr(g, on ? n : n + '?', x + 0.5, 76, s, { anchor: 'c' }); if (!on && missed.includes(n)) TX('X', x + 0.5, 77, 2, 'red'); });
+  { let x = 25; if (shield) { A.drawSpr(g, 'shield', x, 104, 2, { anchor: 'c' }); x += 28; } if (bought.has('rocket') && (mode === 'shop' || fuel || fly > 1 || (fly > 0 && Math.floor(t * 8) % 2))) A.drawSpr(g, 'rocket', x, 106, 1.8, { anchor: 'c' }); }
+  if (fly > 0 && !duel) { const n = 120, y = power ? 120 : 104; R(K, C - n / 2 - 3, y, n + 6, 12); R('#FF9A2E', C - n / 2, y + 3, (n * fly) / flyOf, 6); }
   if (power) { const n = 120, y = 104; R(K, C - n / 2 - 3, y, n + 6, 12); R(power.n === 'cloak' ? '#9A6AFF' : '#45E3F5', C - n / 2, y + 3, (n * power.l) / power.of, 6); }
 }
 function sign() {
@@ -692,7 +761,7 @@ function draw() {
     world(); things(); if (duel) fight(); drawEffects(); if (mode === 'out' || mode === 'end') { g.globalAlpha = 0.5; R('#0A0620', -20, -20, W + 40, H + 40); g.globalAlpha = 1; }
     if (mode === 'title') { g.globalAlpha = 0.34; R('#0A0620', 0, 0, W, 190); g.globalAlpha = 1; TX('ESCAPE THE', C, 74, 2, 'white'); const c = 5; TX('MINDSET', C, 106, c, 'gold'); TX('DUNGEON', C, 152, c, 'gold'); }
     else if (mode === 'end') { TX('CAUGHT!', C, 84, 5, 'red'); const y = H - ui.offsetHeight / z - 18, n = ZONES[BY[by] ?? 4].k; if (y > 200) { const s = Math.min(1.5, (y - 122) / A.spr[n].h); A.drawSpr(g, n, C, y, s, { anchor: 'bc' }); } }
-    else { hud(); sign(); if (live() && (rt < 3.2 || nudge > 0) && !paused) teach(); }
+    else { hud(); if (mode !== 'shop') sign(); if (live() && (rt < 3.2 || nudge > 0) && !paused) teach(); }
   }
   if (flash > 0 && mode !== 'end') { g.globalAlpha = flash; R('#FFF6E0', -20, -20, W + 40, H + 40); g.globalAlpha = 1; } g.restore();
 }
@@ -710,22 +779,39 @@ function ending() {
 const el = (n, c, x) => { const e = document.createElement(n); if (c) e.className = c; if (x != null) e.textContent = x; return e; };
 const btn = (x, go) => { const b = el('button', 'big', x); b.type = 'button'; b.onclick = go; return b; };
 const slots = () => { const s = el('div', 'slots'); s.setAttribute('role', 'img'); s.setAttribute('aria-label', `${got.length} of 4 items found`); for (const n of NAMES) { const q = el('div', got.includes(n) ? 'on' : ''); q.append(got.includes(n) ? icon(n, 40 * Math.min(1, A.spr[n].h / A.spr[n].w)) : '?'); s.append(q); } return s; };
-function screen(m) { mode = m; paused = false; document.body.classList.remove('paused'); ui.classList.toggle('side', m === 'end' && final.win && cv.clientWidth / cv.clientHeight > 1.1); $('home').hidden = m === 'title'; ui.hidden = live(); resize(); }
+function screen(m) { mode = m; paused = false; document.body.classList.remove('paused'); ui.classList.toggle('side', m === 'end' && final.win && cv.clientWidth / cv.clientHeight > 1.1); $('home').hidden = m === 'title' || m === 'film'; ui.hidden = live() || m === 'film'; resize(); }
 function card(b, ...nodes) { ui.replaceChildren(...nodes); ui.hidden = false; resize(); b.focus({ preventScroll: true }); }
 const home = () => { const b = btn('', title); b.className = 'big alt'; b.append(icon('icHomeDark', 20), 'Main menu'); return b; };
-function endings(fresh) {                  // all endings: found ones by name, locked ones as a hint
-  const o = el('div', 'ends'); o.append(el('h2', '', `ENDINGS ${save.ends.length}/${ENDS.length}`)); ENDS.forEach((q, i) => { const on = save.ends.includes(q.k), r = el('div', on ? 'on' : ''), x = el('span'); x.append(el('b', '', on ? q.name : 'Locked'), el('i', '', on ? (q.k === fresh ? 'New!' : 'Found') : q.how)); r.append(el('em', '', on ? '★' : i + 1), x); o.append(r); }); return o;
+function endings() {                  // all endings: found ones by name, locked ones as a hint
+  const o = el('div', 'ends'); o.append(el('h2', '', `ENDINGS ${save.ends.length}/${ENDS.length}`)); ENDS.forEach((q, i) => { const on = save.ends.includes(q.k), r = el(on ? 'button' : 'div', on ? 'on' : ''), x = el('span'); x.append(el('b', '', on ? q.name : 'Locked'), el('i', '', on ? 'Found' : q.how)); r.append(el('em', '', on ? '★' : i + 1), x); if (on) { r.type = 'button'; r.setAttribute('aria-label', `Watch the ending ${q.name} again`); r.append(el('u', '', 'Watch')); r.onclick = () => { Sound.start(); watch(q.k, title); }; } o.append(r); }); return o;
 }
 function title() {
   reset(); rt = 1; screen('title'); Sound.mood('menu'); const b = btn('Play', start);
-  card(b, el('p', '', 'Run, grab coins, dodge monsters!'), endings(), b, el('p', 'dim', (touch() ? 'Swipe left or right to move.' : 'Left and right arrow keys to move.') + (save.best ? ` Best: ${save.best}` : '')));
+  card(b, el('p', '', 'Run, dodge monsters, save up coins!'), endings(), b, el('p', 'dim', (touch() ? 'Swipe left or right to move.' : 'Left and right arrow keys to move.') + (save.best ? ` Best: ${save.best}` : '')));
+}
+// the shop: the run waits here until the player goes on
+function shop() {
+  screen('shop'); lane = -1; banner = null; Sound.mood('menu'); fx('unlock'); Film.prep(got.length === 4 ? 'true' : 'escape'); spoken('The shop. Spend your coins before Autopilot comes.'); stall();
+}
+function stall() {
+  const have = coinsN - spent, list = el('div', 'shop'), go = btn(bought.size ? 'Keep running' : 'Run on', () => { inv = 1; screen('run'); fx('gate'); fuel = bought.has('rocket'); });
+  for (const q of SHOP) {
+    const on = bought.has(q.k), poor = have < q.cost, b = el('button', on ? 'on' : poor ? 'no' : ''), x = el('span'), c = el('em'); b.type = 'button'; b.disabled = on || poor; x.append(el('b', '', q.name), el('i', '', q.does)); if (on) c.append('Yours'); else c.append(icon('coinIcon', 17), String(q.cost)); b.append(icon(q.k, 32), x, c);
+    b.onclick = () => { spent += q.cost; bought.add(q.k); if (q.k === 'shield') shield = true; if (q.k === 'heart') hearts++; fx('item'); burst(SX(hx, 0), gy - 60, PARTY, 18, 240); spoken(q.name + ' bought'); stall(); }; list.append(b);
+  }
+  card(go, el('h1', '', 'AUTOPILOT IS NEXT'), el('p', '', have < SHOP[0].cost && !bought.size ? 'Not enough coins. Grab more next run!' : bought.size === SHOP.length ? 'You bought it all. Wow!' : bought.size ? 'Good choice. Anything else?' : have >= SHOP.reduce((a, q) => a + q.cost, 0) ? 'So many coins! Take your pick.' : 'You can’t buy it all. Pick well!'), list, go);
 }
 function pause(on) {
-  if (!live() || on === paused) return; paused = on; document.body.classList.toggle('paused', on); if (!on) { ui.hidden = true; return; }
+  if ((!live() && mode !== 'shop') || on === paused) return; paused = on; document.body.classList.toggle('paused', on); if (!on) { if (mode === 'shop') stall(); else ui.hidden = true; return; }
   const two = el('div', 'two'); two.append(btn('Restart', start), btn('Main menu', title)); const go = btn('Keep playing', () => pause(false)); card(go, el('h1', '', 'PAUSED'), go, two); spoken('Paused');
 }
-function result(end) {                     // end: which ending was reached, or null when a monster won
-  const rec = end && coinsN > save.best, fresh = end && !save.ends.includes(end); if (rec) save.best = coinsN; if (fresh) save.ends.push(end); if (rec || fresh) keep(); final = { win: !!end, end, at: t }; banner = null; flash = 0; screen('end');
+function finish(end) {                     // end: which ending was reached, or null when a monster won. An ending first plays its video
+  const rec = !!end && coinsN > save.best, fresh = !!end && !save.ends.includes(end); if (rec) save.best = coinsN; if (fresh) save.ends.push(end); if (rec || fresh) keep(); final = { win: !!end, end, rec, fresh, at: t }; banner = null; flash = 0;
+  if (end) watch(end, result); else result();
+}
+function watch(end, then) { screen('film'); Sound.hush(); spoken('Ending video. Press Skip to go on.'); Film.play(end, then); }
+function result() {
+  const { end, rec, fresh } = final; final.at = t; screen('end');
   const Z = ZONES[BY[by] ?? 4], lost = NAMES.filter((n) => !got.includes(n)), n = ENDS.findIndex((q) => q.k === end), a = el('div', 'aha solo'), x = el('div'); a.append(x);
   if (end) { Sound.mood({ escape: 'free', skip: 'lost', true: 'snow' }[end]); Sound.play(end === 'skip' ? 'miss' : fresh ? 'unlock' : 'win'); x.append(el('b', '', `${fresh ? 'New! ' : ''}Ending ${n + 1} of ${ENDS.length}: ${ENDS[n].name}`)); }
   if (end === 'true') x.append('You didn’t win by being perfect. You won by making your own moves.');
@@ -734,7 +820,7 @@ function result(end) {                     // end: which ending was reached, or 
   else x.append(el('b', '', Z.name[0] + Z.name.slice(1).toLowerCase() + ' got you'), Z.lesson);
   if (end) { const p = el('div', 'pips'); p.append('Endings found '); for (const q of ENDS) p.append(el('em', save.ends.includes(q.k) ? 'on' : '', save.ends.includes(q.k) ? '★' : '?')); a.append(p); }
   const b = end === 'skip' ? btn('Fight again', () => { Sound.start(); secret(true); }) : btn(end ? 'Play again' : 'Try again', start);
-  card(b, el('p', '', end ? `${rec ? 'New best! ' : ''}${coinsN} coins` : `You made it ${Math.floor((rt / END) * 100)}% of the way, with ${coinsN} coins.`), slots(), a, b, home()); spoken(end ? `Ending ${n + 1}: ${ENDS[n].name}` : 'Caught!');
+  card(b, el('p', '', end ? `${rec ? 'New best! ' : ''}${coinsN} coins collected` : `You made it ${Math.floor((rt / END) * 100)}% of the way, with ${coinsN} coins.`), slots(), a, b, home()); spoken(end ? `Ending ${n + 1}: ${ENDS[n].name}` : 'Caught!');
 }
 
 // ------------------------------------------------------------ size, input, loop
@@ -742,7 +828,7 @@ let built = '';
 function resize() {
   const w = cv.clientWidth, h = cv.clientHeight, r = Math.min(2.5, devicePixelRatio || 1); if (!w || !h) return;
   z = Math.min(w / 360, h / 640); W = w / z; H = h / z; C = W / 2; k = z * r; const a = Math.round(w * r), b = Math.round(h * r); if (cv.width !== a || cv.height !== b) { cv.width = a; cv.height = b; } document.body.style.setProperty('--z', z + 'px');
-  if (mode === 'title') { gy = Math.max(300, H - ui.offsetHeight / z - 34); hy = Math.max(150, gy - 250); } else if (mode !== 'end') { gy = H - 132; hy = Math.max(H * 0.3, gy - 330); }
+  if (mode === 'title' || mode === 'shop') { gy = Math.max(300, H - ui.offsetHeight / z - 34); hy = Math.max(150, gy - 250); } else if (mode !== 'end') { gy = H - 132; hy = Math.max(H * 0.3, gy - 330); }
   const n = [a, b, gy, hy, k].map((v) => v.toFixed(2)).join(); if (n !== built) { built = n; build(); }
 }
 let down = null;
@@ -753,14 +839,19 @@ const up = (e) => { if (!down || e.pointerId !== down.id) return; if (!down.used
 cv.addEventListener('pointerup', up); cv.addEventListener('pointercancel', up);
 const KEYS = { ArrowLeft: -1, a: -1, ArrowRight: 1, d: 1 };
 addEventListener('keydown', (e) => {
-  if (e.ctrlKey || e.metaKey || e.altKey) return; const q = e.key.length === 1 ? e.key.toLowerCase() : e.key; if (q === 'm') return void $('mute').click(); if (mode === 'title' || mode === 'end') { if (q === 'Escape' && mode === 'end') title(); return; }
+  if (e.ctrlKey || e.metaKey || e.altKey) return; const q = e.key.length === 1 ? e.key.toLowerCase() : e.key; if (q === 'm') return void $('mute').click(); if (mode === 'film') { if (q === 'Escape') Film.skip(); return; } if (mode === 'title' || mode === 'end' || (mode === 'shop' && q !== 'Escape')) { if (q === 'Escape' && mode === 'end') title(); return; }
   if (q === 'Escape' || q === 'h' || q === 'p') return pause(!paused); if (paused) return; if (q in KEYS) { e.preventDefault(); if (!e.repeat) move(KEYS[q]); }
 });
 document.addEventListener('visibilitychange', () => { if (document.hidden) pause(true); });
+// phones ignore the first tap on a button right after a quick swipe, so a finger lifted from the same button always counts as one press
+let held = null;
+addEventListener('touchstart', (e) => { const b = e.target.closest?.('button'), q = e.changedTouches[0]; held = b && e.touches.length === 1 ? { b, x: q.clientX, y: q.clientY } : null; }, { passive: true });
+addEventListener('touchend', (e) => { const h = held, q = e.changedTouches[0]; held = null; if (!h || !h.b.isConnected || h.b.disabled || Math.hypot(q.clientX - h.x, q.clientY - h.y) > 14) return; if (e.cancelable) e.preventDefault(); h.b.click(); }, { passive: false });
+addEventListener('touchcancel', () => { held = null; });
 $('home').append(icon('icHomeDark', 22)); $('home').onclick = () => { $('home').blur(); if (mode === 'end') title(); else pause(!paused); };
 const ico = () => { $('mute').innerHTML = `<svg viewBox="0 0 12 10" aria-hidden="true"><path fill="#fff" d="M1 3h2V2h1V1h1V0h1v10H5V9H4V8H3V7H1z"/>${Sound.isOn() ? '<path fill="#ffd23a" d="M8 3h1v4H8zM10 1h1v8h-1z"/>' : '<path fill="#ff6a5c" d="M8 3h1v1h1v1h1v1h1v1h-1V6h-1V5H9V4H8zM11 3h1v1h-1zM8 6h1v1H8z"/>'}</svg>`; $('mute').setAttribute('aria-pressed', Sound.isOn()); };
-$('mute').onclick = () => { Sound.toggle(); ico(); $('mute').blur(); }; ico();
-let last = 0; function loop(n) { const d = Math.min(0.05, (n - last) / 1000 || 0); last = n; requestAnimationFrame(loop); if (getComputedStyle($('turn')).display === 'none') tick(d); draw(); }
+$('mute').onclick = () => { Sound.toggle(); Film.sync(); ico(); $('mute').blur(); }; ico();
+let last = 0; function loop(n) { const d = Math.min(0.05, (n - last) / 1000 || 0); last = n; requestAnimationFrame(loop); if (mode === 'film') return; if (getComputedStyle($('turn')).display === 'none') tick(d); draw(); }
 const fonts = Promise.all([document.fonts.load('8px "Press Start 2P"', 'A'), document.fonts.load('600 20px "Pixelify Sans"', 'A'), document.fonts.load('700 14px "Silkscreen"', 'A'), document.fonts.load('20px "Loot Numbers"', '5')]).catch(() => {});
 Promise.all([pics, Promise.race([fonts, new Promise((r) => setTimeout(r, 3000))])]).then(() => { A.clearText(); title(); new ResizeObserver(resize).observe(cv); requestAnimationFrame(loop); }); fonts.then(() => A.clearText());
 </script>
